@@ -6,6 +6,7 @@ Gem::Specification.new do |s|
   s.summary = 'Parser for HAProxy logs in the HTTP log format'
   s.description = s.summary
   s.license = 'MIT'
+  s.required_ruby_version = '>= 3.3.0'
 
   s.add_dependency 'treetop', '~> 1.6'
 

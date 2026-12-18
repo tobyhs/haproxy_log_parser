@@ -25,17 +25,11 @@ module HAProxyLogParser
         raise ParseError, parser.failure_reason
       end
 
-      entry =
-        if result.suffix.respond_to?(:http_request)
-          create_normal_entry(result.suffix)
-        else
-          create_error_entry(result.suffix)
-        end
-      entry.client_ip = result.client_ip.text_value
-      entry.client_port = result.client_port.text_value.to_i
-      entry.accept_date = parse_accept_date(result.accept_date.text_value)
-
-      entry
+      if result.suffix.respond_to?(:http_request)
+        create_normal_entry(result)
+      else
+        create_error_entry(result)
+      end
     end
 
     # Returns the given string un-escaped. See the "Logging > Non-printable
@@ -84,54 +78,65 @@ module HAProxyLogParser
     private
 
     # @param result [Treetop::Runtime::SyntaxNode]
+    # @return [Hash{Symbol => Object}]
+    def create_initial_attributes(result)
+      {
+        client_ip: result.client_ip.text_value,
+        client_port: result.client_port.text_value.to_i,
+        accept_date: parse_accept_date(result.accept_date.text_value),
+      }
+    end
+
+    # @param result [Treetop::Runtime::SyntaxNode]
     # @return [Entry]
     def create_normal_entry(result)
-      entry = Entry.new
+      attributes = create_initial_attributes(result)
+      suffix = result.suffix
 
       %i(
         frontend_name transport_mode
         backend_name server_name termination_state
       ).each do |field|
-        entry.send("#{field}=", result.send(field).text_value)
+        attributes[field] = suffix.send(field).text_value
       end
 
       %i(
         tq tw tc tr tt status_code bytes_read
         actconn feconn beconn srv_conn retries srv_queue backend_queue
       ).each do |field|
-        entry.send("#{field}=", result.send(field).text_value.to_i)
+        attributes[field] = suffix.send(field).text_value.to_i
       end
 
       %i(captured_request_cookie captured_response_cookie).each do |field|
-        cookie = decode_captured_cookie(result.send(field).text_value)
-        entry.send("#{field}=", cookie)
+        cookie = decode_captured_cookie(suffix.send(field).text_value)
+        attributes[field] = cookie
       end
 
       %i(captured_request_headers captured_response_headers).each do |field|
-        if result.send(field).respond_to?(:headers)
+        if suffix.send(field).respond_to?(:headers)
           headers = decode_captured_headers(
-            result.send(field).headers.text_value
+            suffix.send(field).headers.text_value
           )
         else
           headers = []
         end
-        entry.send("#{field}=", headers)
+        attributes[field] = headers
       end
 
-      entry.http_request = unescape(result.http_request.text_value)
-      entry
+      attributes[:http_request] = unescape(suffix.http_request.text_value)
+      Entry.new(**attributes)
     end
 
     # @param result [Treetop::Runtime::SyntaxNode]
     # @return [ErrorEntry]
     def create_error_entry(result)
-      entry = ErrorEntry.new
+      attributes = create_initial_attributes(result)
 
       %i(frontend_name bind_name message).each do |field|
-        entry.send("#{field}=", result.send(field).text_value)
+        attributes[field] = result.suffix.send(field).text_value
       end
 
-      entry
+      ErrorEntry.new(**attributes)
     end
   end
 end
