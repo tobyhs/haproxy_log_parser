@@ -10,6 +10,7 @@ Gem::Specification.new do |s|
 
   s.add_dependency 'treetop', '~> 1.6'
 
+  s.add_development_dependency 'irb', '~> 1.19'
   s.add_development_dependency 'rspec', '~> 3.5.0'
 
   s.files = `git ls-files`.split($/)
