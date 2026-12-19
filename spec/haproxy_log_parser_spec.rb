@@ -1,17 +1,16 @@
 require 'haproxy_log_parser'
 
 RSpec.describe HAProxyLogParser do
-  LINES = Hash[
-    IO.readlines(File.join(File.dirname(__FILE__), 'sample.log')).
-      map { |line| line.split(',', 2) }
-  ]
-
-  TEST_IP_ADDRESSES = IO.readlines(File.join(File.dirname(__FILE__), 'test_ips.log')).
-      map { |line| line.chomp }
+  let(:lines) do
+    Hash[
+      IO.readlines(File.join(__dir__, 'sample.log')).
+        map { |line| line.split(',', 2) }
+    ]
+  end
 
   describe '.parse' do
     it 'parses the good1 case correctly' do
-      entry = HAProxyLogParser.parse(LINES['good1'])
+      entry = HAProxyLogParser.parse(lines['good1'])
       expect(entry.client_ip).to eq('10.0.8.2')
       expect(entry.client_port).to eq(34028)
       expect(entry.accept_date).to eq(Time.local(2011, 8, 9, 20, 30, 46, 429))
@@ -42,7 +41,7 @@ RSpec.describe HAProxyLogParser do
     end
 
     it 'parses the good2 case correctly' do
-      entry = HAProxyLogParser.parse(LINES['good2'])
+      entry = HAProxyLogParser.parse(lines['good2'])
       expect(entry.client_ip).to eq('192.168.1.215')
       expect(entry.client_port).to eq(50679)
       expect(entry.accept_date).to eq(Time.local(2012, 5, 21, 1, 35, 46, 146))
@@ -72,9 +71,9 @@ RSpec.describe HAProxyLogParser do
       expect(entry.http_request).to eq('GET /images/image.gif HTTP/1.1')
     end
 
-    TEST_IP_ADDRESSES.each do |test_ip|
+    IO.readlines(File.join(__dir__, 'test_ips.log'), chomp: true).each do |test_ip|
       it "parses generic case with test IP #{test_ip} correctly" do
-        entry = HAProxyLogParser.parse(LINES['generic_ip_test'].sub(/IPADDRESS/, test_ip))
+        entry = HAProxyLogParser.parse(lines['generic_ip_test'].sub(/IPADDRESS/, test_ip))
         expect(entry.client_ip).to eq(test_ip)
         expect(entry.client_port).to eq(50679)
         expect(entry.accept_date).to eq(Time.local(2012, 5, 21, 1, 35, 46, 146))
@@ -106,7 +105,7 @@ RSpec.describe HAProxyLogParser do
     end
 
     it 'parses connection error lines correctly' do
-      entry = HAProxyLogParser.parse(LINES['error1'])
+      entry = HAProxyLogParser.parse(lines['error1'])
       expect(entry.client_ip).to eq('127.0.0.1')
       expect(entry.client_port).to eq(56059)
       expect(entry.accept_date).to eq(Time.local(2012, 12, 3, 17, 35, 10, 380))
