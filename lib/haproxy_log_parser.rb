@@ -94,11 +94,12 @@ module HAProxyLogParser
       suffix = result.suffix
 
       %i(
-        frontend_name transport_mode
+        frontend_name
         backend_name server_name termination_state
       ).each do |field|
         attributes[field] = suffix.send(field).text_value
       end
+      attributes[:ssl?] = suffix.transport_mode.text_value == '~'
 
       %i(
         tq tw tc tr tt status_code bytes_read

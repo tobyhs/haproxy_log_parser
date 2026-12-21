@@ -11,10 +11,9 @@ module HAProxyLogParser
   #   @return [Time]
   # @!attribute [r] frontend_name
   #   @return [String]
-  # @!attribute [r] transport_mode
-  #   @return [String]
-  #     '~' if SSL, '' otherwise (HAProxy 1.5 adds a '~' suffix to the frontend
-  #     name if request went through SSL)
+  # @!attribute [r] ssl?
+  #   @return [Boolean]
+  #     whether the request went through SSL
   # @!attribute [r] backend_name
   #   @return [String]
   # @!attribute [r] server_name
@@ -64,7 +63,7 @@ module HAProxyLogParser
     :client_port,
     :accept_date,
     :frontend_name,
-    :transport_mode,
+    :ssl?,
     :backend_name,
     :server_name,
     :tq,
@@ -87,10 +86,5 @@ module HAProxyLogParser
     :captured_request_headers,
     :captured_response_headers,
     :http_request,
-  ) do
-    # return [Boolean] true if and only if request was SSL
-    def ssl?
-      transport_mode == '~'
-    end
-  end
+  )
 end
