@@ -12,6 +12,7 @@ Gem::Specification.new do |s|
 
   s.add_development_dependency 'irb', '~> 1.19'
   s.add_development_dependency 'rspec', '~> 3.5.0'
+  s.add_development_dependency 'yard', '~> 0.9.47'
 
   s.files = `git ls-files`.split($/)
   s.test_files = s.files.grep(%r{\Aspec/})
