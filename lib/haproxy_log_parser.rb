@@ -5,7 +5,7 @@ require 'haproxy_log_parser/error_entry'
 require 'haproxy_log_parser/line'
 
 module HAProxyLogParser
-  VERSION = IO.read(File.join(File.dirname(__FILE__), '..', 'VERSION')).chomp.freeze
+  VERSION = IO.read(File.join(__dir__, '..', 'VERSION')).chomp.freeze
 
   # Exception for failures when parsing lines
   class ParseError < ::StandardError; end
