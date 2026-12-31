@@ -11,7 +11,7 @@ module HAProxyLogParser
     rule normal_suffix
       frontend_name:proxy_name transport_mode:'~'? ' '
       backend_name:proxy_name '/' server_name ' '
-      tq:integer '/' tw:integer '/' tc:integer '/' tr:integer '/' tt:integer ' '
+      t_req:integer '/' tw:integer '/' tc:integer '/' t_res:integer '/' ta:integer ' '
       status_code:integer ' '
       bytes_read:integer ' '
       captured_request_cookie:([^ ]+) ' '

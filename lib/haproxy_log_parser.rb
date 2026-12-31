@@ -102,7 +102,7 @@ module HAProxyLogParser
       attributes[:ssl?] = suffix.transport_mode.text_value == '~'
 
       %i(
-        tq tw tc tr tt status_code bytes_read
+        t_req tw tc t_res ta status_code bytes_read
         actconn feconn beconn srv_conn retries srv_queue backend_queue
       ).each do |field|
         attributes[field] = suffix.send(field).text_value.to_i

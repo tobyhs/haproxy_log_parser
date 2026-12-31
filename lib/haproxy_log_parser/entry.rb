@@ -18,15 +18,15 @@ module HAProxyLogParser
   #   @return [String]
   # @!attribute [r] server_name
   #   @return [String]
-  # @!attribute [r] tq
-  #   @return [Integer]
+  # @!attribute [r] t_req
+  #   @return [Integer] value of the log's TR field
   # @!attribute [r] tw
   #   @return [Integer]
   # @!attribute [r] tc
   #   @return [Integer]
-  # @!attribute [r] tr
-  #   @return [Integer]
-  # @!attribute [r] tt
+  # @!attribute [r] t_res
+  #   @return [Integer] value of the log's tr field
+  # @!attribute [r] ta
   #   @return [Integer]
   # @!attribute [r] status_code
   #   @return [Integer]
@@ -66,11 +66,11 @@ module HAProxyLogParser
     :ssl?,
     :backend_name,
     :server_name,
-    :tq,
+    :t_req,
     :tw,
     :tc,
-    :tr,
-    :tt,
+    :t_res,
+    :ta,
     :status_code,
     :bytes_read,
     :captured_request_cookie,
