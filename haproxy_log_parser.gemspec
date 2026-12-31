@@ -11,6 +11,7 @@ Gem::Specification.new do |s|
   s.add_dependency 'treetop', '~> 1.6'
 
   s.add_development_dependency 'irb', '~> 1.19'
+  s.add_development_dependency 'rake', '~> 13.3'
   s.add_development_dependency 'rspec', '~> 3.13.2'
   s.add_development_dependency 'yard', '~> 0.9.47'
 

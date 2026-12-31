@@ -3,3 +3,4 @@ haproxy_log_parser-*.gem
 /.yardoc
 /Gemfile.lock
 /doc
+/pkg
